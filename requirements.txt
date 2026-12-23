@@ -1,0 +1,5 @@
+# Dependencias de la app y de los comandos de consola (Python 3.11 o más nuevo).
+# tkinter viene con Python en Windows y macOS; en Linux: sudo apt install python3-tk
+numpy==2.5.3; python_version >= "3.12"
+numpy==2.4.6; python_version < "3.12"
+pillow==13.0.0

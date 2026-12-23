@@ -1,0 +1,6 @@
+# Extras para correr neuronalnet.ipynb
+-r requirements.txt
+scipy
+matplotlib
+imageio
+jupyterlab

@@ -1,20 +1,120 @@
-Este proyecto se basa en entrenar/probar una red neuronal simple para MNIST y una interfaz gráfica para dibujar y predecir dígitos.
+# MNIST desde cero: red neuronal en NumPy + app para dibujar dígitos
 
-- Archivos principales
-  - main.py — contiene la implementación de la interfaz y la carga/uso del modelo.
-  - neuronalnet.ipynb — notebook para entrenar y probar la red (incluye su propia clase [`neuralNetwork`](neuronalnet.ipynb] en la celda).
-  - nn_config.json — configuración (número de nodos y tasa de aprendizaje)
-  - pesos.npz — pesos guardados (matrices)
-  - ProyectMNIST_v1 — archivos del build/paquete (ej. ProyectMNIST_v1/DibujaDigito.spec)
-  - Tester_Files — CSVs y ejemplos para entrenar/probar (p. ej. `mnist_train.csv`, `mnist_test.csv`, imágenes de ejemplo)
+[![tests](https://github.com/MiltonJoel/MNIST_Proyect/actions/workflows/tests.yml/badge.svg)](https://github.com/MiltonJoel/MNIST_Proyect/actions/workflows/tests.yml)
 
-- Cómo ejecutar desde consola
-  1. Asegúrate de tener Python 3.x y dependencias instaladas: numpy, pillow, scipy (para el notebook), imageio, tkinter.
-  2. Correr la GUI:
-  -python main.py
-  3. Desde el notebook puedes entrenar y guardar pesos en `nn_weights.npz` y generar nn_config.json (ver celdas en neuronalnet.ipynb).
+Red neuronal feedforward **784 → 200 → 10** con activación sigmoide y retropropagación,
+escrita solo con NumPy (sin frameworks de deep learning). Se entrena con MNIST y viene con
+una app de escritorio (Tkinter) donde dibujás un dígito con el mouse y la red lo clasifica.
 
-- Uso rápido, Descargar la release y ejecutar el archivo "DibujaDigito.exe"
+Los pesos incluidos (`pesos.npz`) dan **97,4 % de precisión** sobre las 10.000 imágenes de
+`Tester_Files/mnist_test.csv`.
 
-- Notas y consejos
-  - El notebook entrena la red y guarda pesos con `numpy.savez('nn_weights.npz', ...)`. Si usas esos pesos en la GUI, renómbralos o ajusta la ruta.
+## Uso rápido (Windows, sin instalar nada)
+
+Bajá `dist.rar` de la [release v1](https://github.com/MiltonJoel/MNIST_Proyect/releases/tag/v1),
+descomprimilo y abrí `DibujaDigito.exe`.
+
+## Instalación
+
+Requiere Python 3.11 o más nuevo.
+
+```bash
+git clone https://github.com/MiltonJoel/MNIST_Proyect.git
+cd MNIST_Proyect
+python -m venv .venv
+# Windows: .venv\Scripts\activate     Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+`tkinter` viene con Python en Windows y macOS. En Ubuntu/Debian se instala con
+`sudo apt install python3-tk`.
+
+## Usar la app
+
+```bash
+python main.py
+```
+
+Dibujá un dígito en el lienzo y tocá **Predecir** (o Enter). **Borrar** (o Esc) limpia el lienzo.
+No hace falta dibujar centrado ni grande: la app recorta el trazo, lo escala a 20×20 y lo centra
+por centro de masa en 28×28, igual que las imágenes de MNIST.
+
+Para usar otro modelo: `python main.py --config ruta/nn_config.json --weights ruta/pesos.npz`.
+
+## Comandos de consola
+
+| Qué | Comando |
+| --- | --- |
+| Medir precisión y ver la matriz de confusión | `python -m mnist_nn.evaluate --test Tester_Files/mnist_test.csv` |
+| Clasificar una imagen (trazo oscuro sobre fondo claro) | `python -m mnist_nn.predict Tester_Files/foto.PNG` |
+| Clasificar una imagen con trazo claro sobre fondo oscuro | `python -m mnist_nn.predict imagen.png --light-on-dark` |
+| Entrenar un modelo nuevo | `python -m mnist_nn.train --train Tester_Files/mnist_train.csv --test Tester_Files/mnist_test.csv` |
+
+### Entrenar
+
+El set completo de entrenamiento (`mnist_train.csv`, 60.000 filas) no está en el repo porque es
+muy pesado. Sirve cualquier CSV de MNIST con el formato `etiqueta,p1,...,p784` (con o sin fila
+de encabezado), por ejemplo el dataset "MNIST in CSV" de Kaggle. Guardalo en
+`Tester_Files/mnist_train.csv`. Para una prueba rápida está `Tester_Files/mnist_train_100.csv`.
+
+Opciones: `--epochs` (5), `--hidden` (200), `--lr` (0.5), `--seed` (0).
+El modelo nuevo se guarda en `modelo_entrenado/` para no pisar el que trae el repo. Para que la
+app lo use, copiá `modelo_entrenado/nn_config.json` y `modelo_entrenado/pesos.npz` a la raíz, o
+pasalos con `--config` y `--weights`.
+
+### Notebook
+
+`neuronalnet.ipynb` hace el mismo entrenamiento paso a paso y guarda el resultado en
+`modelo_notebook/`.
+
+```bash
+pip install -r requirements-notebook.txt
+jupyter lab neuronalnet.ipynb
+```
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Cubren la sigmoide (sin overflow), la propagación hacia adelante (una muestra y por lote),
+que la retropropagación coincida con el gradiente numérico, el guardado y la carga del modelo,
+la lectura de CSV, el preprocesado de dibujos y fotos, los comandos de consola y la precisión
+de los pesos incluidos. GitHub Actions los corre en Python 3.11, 3.12 y 3.13 en cada push.
+
+## Generar el ejecutable (Windows)
+
+```bash
+pip install pyinstaller
+pyinstaller --onefile --windowed --name DibujaDigito --add-data "nn_config.json;." --add-data "pesos.npz;." main.py
+```
+
+El `.exe` queda en `dist/`. En Linux/macOS cambiá `;` por `:` en `--add-data`.
+
+## Estructura
+
+```
+main.py              punto de entrada de la app
+mnist_nn/
+  network.py         la red: query, train, save, from_config
+  data.py            lectura de CSV, escalado de píxeles y objetivos one-hot
+  preprocessing.py   dibujo o foto -> vector de 784 valores como MNIST
+  app.py             interfaz Tkinter
+  train.py           entrenamiento por consola
+  evaluate.py        precisión y matriz de confusión
+  predict.py         clasificar una imagen
+nn_config.json       tamaño de la red y tasa de aprendizaje
+pesos.npz            pesos entrenados (wih: 200×784, who: 10×200)
+neuronalnet.ipynb    notebook de entrenamiento
+Tester_Files/        CSV de prueba e imagen de ejemplo
+tests/               tests con pytest
+```
+
+## Cómo funciona
+
+- Entrada: los 784 píxeles escalados a [0.01, 1.0]. Objetivo: 0.99 en el dígito correcto y 0.01 en el resto.
+- Capa oculta y de salida con sigmoide. Pesos iniciales con distribución normal de desvío 1/√(entradas a la capa).
+- Entrenamiento: descenso por gradiente estocástico sobre el error cuadrático `0.5·Σ(t − o)²`,
+  una muestra por paso, mezclando el orden en cada época.
