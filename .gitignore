@@ -1,1 +1,16 @@
 /ProyectMNIST_v1
+# Modelos nuevos entrenados desde la consola o el notebook
+/modelo_entrenado/
+/modelo_notebook/
+# Dataset completo de entrenamiento (muy pesado para el repo)
+Tester_Files/mnist_train.csv
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+# PyInstaller
+build/
+dist/

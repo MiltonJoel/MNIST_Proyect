@@ -1,0 +1,11 @@
+[project]
+name = "mnist-nn"
+version = "1.1.0"
+description = "Red neuronal feedforward 784-200-10 en NumPy para reconocer dígitos dibujados (MNIST)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "pillow>=10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
