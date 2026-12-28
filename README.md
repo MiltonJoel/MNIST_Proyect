@@ -1,13 +1,30 @@
-# MNIST desde cero: red neuronal en NumPy + app para dibujar dígitos
+# Reconocimiento de dígitos con NumPy
 
 [![tests](https://github.com/MiltonJoel/MNIST_Proyect/actions/workflows/tests.yml/badge.svg)](https://github.com/MiltonJoel/MNIST_Proyect/actions/workflows/tests.yml)
 
-Red neuronal feedforward **784 → 200 → 10** con activación sigmoide y retropropagación,
-escrita solo con NumPy (sin frameworks de deep learning). Se entrena con MNIST y viene con
-una app de escritorio (Tkinter) donde dibujás un dígito con el mouse y la red lo clasifica.
+Dibujá un número con el mouse y mirá cómo lo clasifica una red neuronal implementada desde cero. El proyecto incluye la [retropropagación en NumPy](mnist_nn/network.py), el [preprocesamiento de trazos](mnist_nn/preprocessing.py) y una [app de escritorio con Tkinter](mnist_nn/app.py).
 
-Los pesos incluidos (`pesos.npz`) dan **97,4 % de precisión** sobre las 10.000 imágenes de
-`Tester_Files/mnist_test.csv`.
+| Entrada de ejemplo | Predicción | Arquitectura | Aciertos en MNIST |
+| :---: | :---: | :---: | :---: |
+| <img src="Tester_Files/foto.PNG" alt="Tres manuscrito" width="68"> | **3** | 784 → 200 → 10 | **97,42 %** |
+
+## Probar los pesos incluidos
+
+Después de la [instalación](#instalación), podés reproducir el ejemplo y medir el rendimiento desde la terminal, sin entrenar la red ni abrir una ventana.
+
+```bash
+python -m mnist_nn.predict Tester_Files/foto.PNG
+python -m mnist_nn.evaluate --test Tester_Files/mnist_test.csv
+```
+
+<details>
+<summary><strong>¿En qué se equivoca la red?</strong> Ver los 258 errores por dígito</summary>
+
+Los pesos de [pesos.npz](pesos.npz) clasificaron correctamente 9.742 de las 10.000 imágenes del CSV de prueba. Las confusiones más frecuentes fueron leer un **4** o un **7** como **9**, con 14 casos de cada tipo. La tasa de aciertos en dibujos hechos con el mouse puede ser distinta.
+
+![Matriz de confusión. Las filas indican el dígito real y las columnas la predicción. Cada punto representa cero casos.](docs/confusion.svg)
+
+</details>
 
 ## Uso rápido (Windows, sin instalar nada)
 
